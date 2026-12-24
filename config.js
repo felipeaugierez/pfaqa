@@ -1,0 +1,1 @@
+window.PFAQA_API = "";

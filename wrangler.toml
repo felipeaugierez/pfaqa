@@ -1,0 +1,8 @@
+name = "pfaqa"
+main = "worker.js"
+compatibility_date = "2026-09-01"
+[vars]
+SITE_ORIGIN = "https://felipeaugierez.github.io"
+VAPID_SUBJECT = "https://felipeaugierez.github.io/pfaqa/"
+[[kv_namespaces]]
+binding = "PFAQA_KV"
