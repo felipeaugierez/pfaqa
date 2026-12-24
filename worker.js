@@ -4,7 +4,8 @@ const messages = {
   massage: "Your paqa wants a massage! 💆‍♀️",
   kisses: "Your paqa wants kisses! 💋",
   hugs: "Your paqa needs a hug! 🫂",
-  cuddles: "Your paqa wants cuddles! 🥰"
+  cuddles: "Your paqa wants cuddles! 🥰",
+  call: "Tushe wants you to call her! 📞"
 };
 function authorized(request, expected) {
   // Long randomly generated secrets; comparison avoids early exit on mismatching bytes.

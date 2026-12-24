@@ -9,6 +9,7 @@
 <title>Team Pfaqa</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#fff3f5;color:#552a3c;font:16px system-ui,-apple-system,sans-serif;min-height:100dvh;display:grid;place-items:center;padding:24px}main{width:min(100%,440px);text-align:center}h1{font-size:clamp(28px,8vw,40px);letter-spacing:-1.5px;margin:10px 0 4px}p{line-height:1.5;color:#865968}img.logo{width:72px;height:72px;border-radius:20px}.tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:28px 0}button{font:inherit;font-weight:650;color:#662e45;background:#fff;border:1px solid #eecfd9;border-radius:18px;padding:15px;min-height:50px;cursor:pointer}button.tile{min-height:135px;display:grid;place-content:center;gap:8px;box-shadow:0 4px 15px #652b4410}button.tile span{font-size:38px}button:active{transform:scale(.97)}button:disabled{opacity:.5;cursor:not-allowed}button.primary{background:#a83e64;color:#fff;border:0;width:100%;margin:8px 0}input{font:inherit;width:100%;padding:13px;border:1px solid #dcb3c2;border-radius:10px;background:white;color:#552a3c;margin:8px 0}label{display:block;text-align:left;font-size:14px;font-weight:600}.status{min-height:49px;font-size:14px;overflow-wrap:anywhere}.link{padding:8px;border:0;background:transparent;text-decoration:underline;font-size:13px}.panel{background:#fff;border:1px solid #eecfd9;border-radius:18px;padding:20px;margin-top:20px;text-align:left}footer{font-size:12px;color:#9c7280;margin:16px 0} [hidden]{display:none!important}
+button.tile[data-kind="call"]{grid-column:1/-1;min-height:68px;grid-auto-flow:column;align-items:center;gap:12px}button.tile[data-kind="call"] span{font-size:26px}
 </style>
 </head>
 <body>
@@ -16,12 +17,13 @@
   <img class="logo" src="./icon-192.png" alt="">
   <h1>Team Pfaqa</h1>
   <section id="sender">
-    <p>What does my little paqa need?</p>
+    <p>What does my little Tushe need?</p>
     <div id="tiles" class="tiles">
       <button class="tile" data-kind="massage"><span>💆‍♀️</span>Massage</button>
       <button class="tile" data-kind="kisses"><span>💋</span>Kisses</button>
       <button class="tile" data-kind="hugs"><span>🫂</span>Hugs</button>
       <button class="tile" data-kind="cuddles"><span>🥰</span>Cuddles</button>
+      <button class="tile" data-kind="call"><span>📞</span>Call</button>
     </div>
     <div id="senderLogin" class="panel" hidden>
       <label for="senderCode">Your private access code</label>
