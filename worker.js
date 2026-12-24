@@ -1,4 +1,4 @@
-import { buildPushPayload } from "@block65/webcrypto-web-push";
+import { vapidHeaders, encryptNotification } from "@block65/webcrypto-web-push";
 
 const messages = {
   massage: "Your paqa wants a massage! 💆‍♀️",
@@ -44,8 +44,48 @@ async function initialize(kv) {
   return publicKey;
 }
 
+async function prepare(env, message, state) {
+  state.step = "Read iPhone registration";
+  const sub = await env.PFAQA_KV.get("iphone","json");
+  if (!sub) return {error:"Your faqa has not registered his iPhone yet"};
+  if (!validSubscription(sub)) return {error:"Invalid stored subscription; register again"};
+  state.step = "Read push configuration";
+  const keys = await env.PFAQA_KV.get("vapid","json");
+  state.step = "Sign push request";
+  const {headers} = await vapidHeaders(sub, {
+    subject:env.VAPID_SUBJECT, publicKey:keys.publicKey, privateKey:keys.privateKey
+  });
+  state.step = "Encrypt notification";
+  const bytes = new TextEncoder().encode(JSON.stringify({title:"Team Pfaqa 💕",body:message}));
+  const body = await encryptNotification(sub,bytes,{pad:false});
+  state.step = "Create Apple request";
+  const options = {
+    method:"POST", redirect:"manual", body:body.buffer,
+    headers:{...headers,TTL:"3600","Content-Encoding":"aes128gcm","Content-Type":"application/octet-stream"}
+  };
+  new Request(sub.endpoint,options);
+  return {url:sub.endpoint,options};
+}
+function failure(state,err) {
+  const name = ["DataError","TypeError","OperationError","InvalidAccessError","NotSupportedError","SyntaxError"].includes(err?.name) ? err.name : "Error";
+  return state.step + " failed (" + name + ")";
+}
+// Account-only diagnostic: build a push locally without ever contacting Apple.
+// Keep only a short-lived stage label in KV, never the subscription or request.
+async function checkSetup(env) {
+  const kv=env.PFAQA_KV;
+  if(await kv.get("pushCheck-v1")) return;
+  const state={step:"Check configuration"};
+  let status;
+  try {
+    const prepared=await prepare(env,"Setup check",state);
+    status=prepared.error ? "No valid subscription" : "Ready";
+  } catch(e) { status=failure(state,e); }
+  await kv.put("pushCheck-v1",status,{expirationTtl:3600});
+}
+
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const origin = request.headers.get("Origin");
     const cors = {
       "Access-Control-Allow-Origin": env.SITE_ORIGIN,
@@ -58,9 +98,14 @@ export default {
     if (origin && origin !== env.SITE_ORIGIN) return json({error:"Origin not allowed"},403);
     if (request.method === "OPTIONS") return new Response(null,{status:204,headers:cors});
     const path = new URL(request.url).pathname;
-    if (path === "/public-key" && request.method === "GET") return json({publicKey:await initialize(env.PFAQA_KV)});
-    if (request.method !== "POST") return json({error:"Not found"},404);
+    const state={step:"Read configuration"};
     try {
+      if (path === "/public-key" && request.method === "GET") {
+        const publicKey=await initialize(env.PFAQA_KV);
+        if (ctx && new URL(request.url).searchParams.get("check")==="1") ctx.waitUntil(checkSetup(env));
+        return json({publicKey});
+      }
+      if (request.method !== "POST") return json({error:"Not found"},404);
       if (path === "/subscribe") {
         if (!authorized(request, await env.PFAQA_KV.get("RECEIVER_CODE"))) return json({error:"Incorrect receiver setup code"},401);
         const s = await request.json();
@@ -72,19 +117,10 @@ export default {
         if (!authorized(request,await env.PFAQA_KV.get("SENDER_CODE"))) return json({error:"Incorrect sender code"},401);
         const {kind} = await request.json();
         if (typeof kind !== "string" || !Object.hasOwn(messages,kind)) return json({error:"Unknown request"},400);
-        const subscription = await env.PFAQA_KV.get("iphone","json");
-        if (!subscription) return json({error:"Your faqa has not registered his iPhone yet"},409);
-        if (!validSubscription(subscription)) return json({error:"Invalid stored subscription; register again"},409);
-        const keys = await env.PFAQA_KV.get("vapid","json");
-        const payload = await buildPushPayload({
-          data: JSON.stringify({title:"Team Pfaqa 💕",body:messages[kind]}),
-          options:{ttl:3600}
-        },subscription,{
-          subject:env.VAPID_SUBJECT,
-          publicKey:keys.publicKey,
-          privateKey:keys.privateKey
-        });
-        const result = await fetch(subscription.endpoint,{...payload,redirect:"error"});
+        const prepared=await prepare(env,messages[kind],state);
+        if (prepared.error) return json({error:prepared.error},409);
+        state.step="Connect to Apple";
+        const result=await fetch(prepared.url,prepared.options);
         if (result.status === 410 || result.status === 404)
           return json({error:"The iPhone must enable notifications again"},409);
         if (!result.ok) return json({error:"Push service rejected the request ("+result.status+")"},502);
@@ -93,7 +129,7 @@ export default {
       return json({error:"Not found"},404);
     } catch (error) {
       console.error("Pfaqa request failed",error?.name);
-      return json({error:"Request could not be processed"},500);
+      return json({error:failure(state,error)},500);
     }
   }
 };
