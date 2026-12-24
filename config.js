@@ -1,1 +1,1 @@
-window.PFAQA_API = "";
+window.PFAQA_API = "https://pfaqa.felipeaugierez.workers.dev";
