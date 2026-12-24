@@ -65,7 +65,7 @@ async function prepareReceiver() {
     const data = await request("/public-key");
     publicKey = base64ToBytes(data.publicKey);
     $("enablePush").disabled = false;
-    status.textContent = "Enter your receiver code and tap Enable notifications.";
+    status.textContent = localStorage.getItem("pfaqa.receiver") === "yes" && Notification.permission === "granted" && await registration.pushManager.getSubscription() ? "Notifications are enabled on this device. You can close the app." : "Enter your receiver code and tap Enable notifications.";
   } catch (e) { status.textContent = e.message; }
 }
 function showReceiver() {
@@ -89,10 +89,12 @@ $("enablePush").onclick = async () => {
     });
     await request("/subscribe", {method:"POST", code, body: subscription.toJSON()});
     $("ownerCode").value = "";
+    localStorage.setItem("pfaqa.receiver","yes");
     status.textContent = "Your iPhone is registered! You can close the app.";
   } catch (e) { status.textContent = "Setup failed: " + e.message; }
   finally { $("enablePush").disabled = false; }
 };
+if (localStorage.getItem("pfaqa.receiver") === "yes") { showReceiver(); }
 if (!api) {
   buttons.forEach(b => b.disabled = true);
   $("senderLogin").hidden = true;
