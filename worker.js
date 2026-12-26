@@ -5,7 +5,7 @@ const messages = {
   kisses: "Tushe wants Pucje! 💋",
   hugs: "Tushe needs Huggies! 🫂",
   cuddles: "Your paqa wants cuddles! 🥰",
-  spassi: "Tushe wants Spassi! 💕",
+  spassi: "Tushe wants Spassi! 🥤",
   hungry: "Tushe is hungry! 🍽️",
   snack: "Tushe wants a snack! 🍪",
   call: "Tushe wants you to call her! 📞"
