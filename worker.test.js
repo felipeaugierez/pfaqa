@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {createECDH, randomBytes} from "node:crypto";
 import worker from "./worker.js";
 
-test("receiver pairing and five encrypted push notifications; rejects invalid access", async () => {
+test("receiver pairing and eight encrypted push notifications; rejects invalid access", async () => {
   const client = createECDH("prime256v1"); client.generateKeys();
 
   const kv = new Map();
@@ -38,8 +38,8 @@ test("receiver pairing and five encrypted push notifications; rejects invalid ac
     }};
     assert.equal((await post("/subscribe",kv.get("SENDER_CODE"),subscription)).status,401);
     assert.equal((await post("/subscribe",kv.get("RECEIVER_CODE"),subscription)).status,200);
-    for (const kind of ["massage","kisses","hugs","cuddles","call"]) assert.equal((await post("/send",kv.get("SENDER_CODE"),{kind})).status,200);
-    assert.equal(calls.length,5);
+    for (const kind of ["massage","kisses","hugs","cuddles","hungry","snack","spassi","call"]) assert.equal((await post("/send",kv.get("SENDER_CODE"),{kind})).status,200);
+    assert.equal(calls.length,8);
     for (const {url,opts} of calls) {
       assert.equal(url,subscription.endpoint);
       assert.equal(new Headers(opts.headers).get("content-encoding"),"aes128gcm");

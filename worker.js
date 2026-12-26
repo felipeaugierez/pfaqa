@@ -2,9 +2,12 @@ import { vapidHeaders, encryptNotification } from "@block65/webcrypto-web-push";
 
 const messages = {
   massage: "Your paqa wants a massage! 💆‍♀️",
-  kisses: "Your paqa wants kisses! 💋",
-  hugs: "Your paqa needs a hug! 🫂",
+  kisses: "Tushe wants Pucje! 💋",
+  hugs: "Tushe needs Huggies! 🫂",
   cuddles: "Your paqa wants cuddles! 🥰",
+  spassi: "Tushe wants Spassi! 💕",
+  hungry: "Tushe is hungry! 🍽️",
+  snack: "Tushe wants a snack! 🍪",
   call: "Tushe wants you to call her! 📞"
 };
 function authorized(request, expected) {
